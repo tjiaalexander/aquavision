@@ -6,6 +6,8 @@ import pytest
 from PIL import Image
 from fastapi.testclient import TestClient
 from main import app
+import cv2
+from segmentation import classic
 
 client = TestClient(app)
 
@@ -46,3 +48,23 @@ def test_evaluate():
     Image.fromarray(gt).save(b, "PNG")
     r = client.post(f"/api/evaluate/{body['id']}", files={"ground_truth": ("g.png", b.getvalue())})
     assert r.status_code == 200 and r.json()["iou"] > 0.9, r.text
+
+def test_otsu_and_kmeans_synthetic_precision():
+    """Objek merah kecil harus terpisah dari latar biru dengan presisi tinggi."""
+    image = np.full((300, 400, 3), (30, 90, 160), np.uint8)
+    image[100:200, 150:250] = (220, 40, 30)
+
+    from preprocessing.pipeline import preprocess
+    _, enhanced, features = preprocess(image)
+    otsu_mask, _ = classic.clean(classic.otsu(enhanced, "hsv"))
+    kmeans_mask, _ = classic.clean(classic.kmeans(features))
+
+    truth = np.zeros((300, 400), np.uint8)
+    truth[100:200, 150:250] = 255
+    for mask in (otsu_mask, kmeans_mask):
+        pred = mask > 127
+        gt = truth > 127
+        intersection = np.count_nonzero(pred & gt)
+        union = np.count_nonzero(pred | gt)
+        iou = intersection / union
+        assert iou > 0.75, iou
