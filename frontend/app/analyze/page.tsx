@@ -27,7 +27,7 @@ export default function Analyze() {
       </label>
       <div className="space-y-4">
         <label className="block">Lingkungan<select name="environment" className="field"><option value="river">Sungai</option><option value="marine">Laut</option></select></label>
-        <label className="block">Metode<select name="method" className="field"><option value="kmeans">K-Means</option><option value="otsu">Otsu</option><option value="unet">U-Net (perlu model terlatih)</option></select></label>
+        <label className="block">Metode<select name="method" className="field"><option value="kmeans">K-Means</option><option value="otsu">Otsu</option><option value="unet">U-Net</option></select></label>
         <label className="block">Kanal untuk Otsu<select name="color_space" className="field"><option value="hsv">HSV (saturasi)</option><option value="gray">Grayscale</option></select></label>
         <button className="btn" disabled={!file || busy}>{busy ? "Memproses…" : "Process Image"}</button>
         {error && <p role="alert" className="text-red-700">{error}</p>}
